@@ -1,0 +1,10 @@
+# Secrets and local data never go in git
+.env
+.env.*
+*.key
+.bland*
+*dnc*
+*processed_calls.json
+*unscreened*
+*.log
+node_modules/

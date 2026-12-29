@@ -1,0 +1,36 @@
+# Bland AI call importer — initially DRY-RUN for public repo verification.
+name: sarah-poller
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sarah-poller
+  cancel-in-progress: false
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      DRY_RUN: "true"
+      MODE: "dry-run"
+      LIMIT: "50"
+      MAX_CALL_AGE_HOURS: "24"
+      MAX_DISPATCH_PER_RUN: "5"
+      BLAND_API_KEY: ${{ secrets.BLAND_API_KEY }}
+      STATE_ENCRYPTION_KEY: ${{ secrets.STATE_ENCRYPTION_KEY }}
+      RESIMPLI_API_KEY: ${{ secrets.RESIMPLI_API_KEY }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+      SARAH_NUMBERS: ${{ secrets.SARAH_NUMBERS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run unit tests
+        run: node --test test/runner.test.mjs
+      - name: Run call importer
+        run: node sarah-poller.mjs

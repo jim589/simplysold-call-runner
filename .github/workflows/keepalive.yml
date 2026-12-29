@@ -1,0 +1,27 @@
+# Monthly keepalive so GitHub does not pause scheduled workflows after 60 days of inactivity.
+name: keepalive
+on:
+  schedule:
+    - cron: "0 12 1 * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: keepalive
+  cancel-in-progress: false
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update heartbeat timestamp
+        run: |
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > .heartbeat
+          if ! git diff --quiet .heartbeat; then
+            git config user.name "simplysold-bot"
+            git config user.email "bot@simplysoldllc.com"
+            git add .heartbeat
+            git commit -m "chore: monthly keepalive [skip ci]"
+            git push
+          fi
