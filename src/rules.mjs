@@ -161,7 +161,8 @@ export function buildResimpliLeadPayload({ callId, phone, callerName, propertyAd
     phoneNumbers: [{ phoneNumber: phone, isPrimary: true }],
   };
 
-  let comment = `Sarah phone lead [${leadTemp}] call_id=${callId}`;
+  const displayName = trimmedName !== "" ? sanitizeLog(trimmedName) : "unknown";
+  let comment = `Caller: ${displayName} | Sarah phone lead [${leadTemp}] call_id=${callId}`;
   for (const [k, lbl] of [
     ["situation", "Situation"],
     ["condition", "Condition"],
