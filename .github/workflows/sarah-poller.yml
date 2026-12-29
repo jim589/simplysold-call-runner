@@ -1,11 +1,11 @@
-# Bland AI call importer — initially DRY-RUN for public repo verification.
+# Bland AI call importer — LIVE mode.
 name: sarah-poller
 on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: sarah-poller
   cancel-in-progress: false
@@ -14,8 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      DRY_RUN: "true"
-      MODE: "dry-run"
+      DRY_RUN: "false"
+      MODE: "live"
       LIMIT: "50"
       MAX_CALL_AGE_HOURS: "24"
       MAX_DISPATCH_PER_RUN: "5"
@@ -34,3 +34,13 @@ jobs:
         run: node --test test/runner.test.mjs
       - name: Run call importer
         run: node sarah-poller.mjs
+      - name: Commit updated encrypted state (only when changed)
+        if: env.MODE == 'live' && env.DRY_RUN == 'false'
+        run: |
+          if ! git diff --quiet state/sarah-state.enc; then
+            git config user.name "simplysold-bot"
+            git config user.email "bot@simplysoldllc.com"
+            git add state/sarah-state.enc
+            git commit -m "state: update ledger [skip ci]"
+            git push
+          fi
